@@ -1,0 +1,9 @@
+{"mode": "3d", "duration": 4, "fps": 12, "size": [720, 1280], "theme": "day",
+ "world": {"preset": "city", "seed": 4},
+ "camera": {"from": {"pos": [-1.5, 2.2, -6]}, "to": {"pos": [1.0, 1.6, -3.5], "yaw": -6}},
+ "characters": [
+  {"id": "kid", "char": "kid", "pos": [-1.2, 3], "to": [0, 1], "action": "walk", "hold": "phone"},
+  {"id": "lady", "char": "lady", "pos": [1.2, 2], "action": "stand"}],
+ "objects": [
+  {"id": "tree1", "type": "tree", "x": -3, "z": 6},
+  {"id": "ball", "type": "ball", "x": 0.6, "z": 3.5, "y": 2.5}]}

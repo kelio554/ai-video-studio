@@ -78,3 +78,13 @@ python3 studio.py serve --port 8765               # เปิด UI มือถ
    - ความกว้าง/สูงของวิดีโอต้องเป็นเลขคู่เพื่อให้ `ffmpeg` เข้ารหัส `yuv420p` ได้
 5. **ทดสอบสั้นก่อนเรนเดอร์ยาว**
    - เริ่มด้วย `duration: 3`, `fps: 12` เพื่อเช็กจังหวะและการชน แล้วค่อยเพิ่มความยาว
+
+## 3D world, 2D characters ("mode": "3d")
+Units are metres: x right, y up, z away from the camera. Write the world yourself, then run `check` and fix every error before `render`.
+- `world`: {"preset": "city"|"forest"|"park", "seed": 1} (optional ready-made base; omit to build from nothing)
+- `floors`: [{"x","z","w","d","color"}] flat areas such as roads, rivers, plazas
+- `objects`: boxes {"id","type":"box","x","z","w","h","d","color","windows":true} and sprites {"id","type":<asset>,"x","z","height","y","to":[x,z]}
+- `characters`: {"id","char","pos":[x,z],"to":[x,z],"action":stand|walk|run|wave|point|jump|sit,"hold","expr","height"}
+- `camera`: {"from":{"pos":[x,y,z],"yaw":deg},"to":{...},"focal":1.1,"horizon":0.45}
+- also `theme`, `weather`, `physics`, `duration`, `fps`, `size`, `allow`
+Example: example3d.json

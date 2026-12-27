@@ -389,6 +389,9 @@ def simulate(s, draw=True):
         yield i, img, errors
 
 def check(s):
+    if s.get("mode") == "3d":
+        import scene3d
+        return scene3d.check(s)
     errs = validate(s)
     if not errs:
         seen = set()
@@ -398,6 +401,9 @@ def check(s):
     return {"ok": not errs, "errors": errs}
 
 def render(s, out):
+    if s.get("mode") == "3d":
+        import scene3d
+        return scene3d.render(s, out)
     res = check(s)
     if not res["ok"]: return res
     if not shutil.which("ffmpeg"): return {"ok": False, "errors": [{"type": "system", "message": "ffmpeg not found"}]}
