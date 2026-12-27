@@ -161,9 +161,9 @@ def validate(s):
 
 # ---------- simulation + drawing ----------
 @lru_cache(maxsize=256)
-def char_image(char, pose, expr, phase, scale, hands):
+def char_image(char, pose, expr, phase, scale, hands, view="front"):
     joints = {}
-    im = cg.render_character(char, pose=pose, expr=expr, prop="none", phase=phase, scale=scale,
+    im = cg.render_character(char, pose=pose, expr=expr, prop="none", view=view, phase=phase, scale=scale,
                              hands=dict(hands) or None, joints=joints)
     return im, joints
 
@@ -253,7 +253,11 @@ def simulate(s, draw=True):
                     key = c.get("hand", "R"); hands = {key: (125 if key == "R" else -125, 105)}
             expr = c.get("expr") or cg.CHARACTERS[c.get("char", "kid")]["default_expr"]
             pose = ACTIONS[action]
-            base, joints = char_image(c.get("char", "kid"), pose, expr, phase, sc, tuple(sorted(hands.items())))
+            has_move_x = action in ("walk", "run") and "to_x" in c and c["to_x"] != c.get("x", W / 2)
+            view = "side" if has_move_x else c.get("view", "front")
+            facing = (1 if c["to_x"] >= c.get("x", W / 2) else -1) if has_move_x else c.get("facing", 1)
+            base, joints = char_image(c.get("char", "kid"), pose, expr, phase, sc, tuple(sorted(hands.items())), view)
+            joints = dict(joints)
             im = base.copy()
             if item:
                 thing = draw_asset(item, t)
@@ -267,6 +271,9 @@ def simulate(s, draw=True):
                 for k in hands:  # fingers go on top of the object
                     hx, hy = joints["hand_left" if k == "L" else "hand_right"]; r = 13 * sc
                     hd.ellipse((hx - r, hy - r, hx + r, hy + r), fill=INK)
+            if view == "side" and facing < 0:
+                im = im.transpose(Image.FLIP_LEFT_RIGHT)
+                joints = {k: (im.width - v[0], v[1]) for k, v in joints.items()}
             left, top = x - 300 * sc, y - 975 * sc
             if action == "swim":  # drop the ground shadow, then lay the whole body flat without cropping
                 im.putalpha(im.getchannel("A").point(lambda v: 0 if v < 80 else v))

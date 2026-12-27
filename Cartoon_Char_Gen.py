@@ -751,7 +751,7 @@ def render_character(
         _draw_side(cp, char, H, Bd, pose, expr, prop, skin, light, thick, ow, phase, blink, seed, kick, detail, sole)
         cp.stroke([(300, 40), (425, 760)], 8, "#a07a4c")
     elif is_side:
-        _draw_side(cp, char, H, Bd, pose, expr, prop, skin, light, thick, ow, phase, blink, seed, 0.0, detail, sole)
+        _draw_side(cp, char, H, Bd, pose, expr, prop, skin, light, thick, ow, phase, blink, seed, 0.0, detail, sole, hands=hands, joints=joints, ss=ss, jump_y=jump_y, scale=scale)
     else:
         torso_bot = sole - 0.2 * HH if pose == "sit" else sole - Bd["legs"] * HH + bob
         chin = torso_bot - Bd["torso"] * HH
@@ -965,7 +965,7 @@ def render_character(
     return img.resize((int(600 * scale), int(1000 * scale)), Image.Resampling.LANCZOS)
 
 
-def _draw_side(p: Pen, char: dict, H: dict, Bd: dict, pose: str, expr: str, prop: str, skin: str, light: float, thick: float, ow: float, phase: float, blink: bool, seed: int, kick: float, detail: bool, sole: float):
+def _draw_side(p: Pen, char: dict, H: dict, Bd: dict, pose: str, expr: str, prop: str, skin: str, light: float, thick: float, ow: float, phase: float, blink: bool, seed: int, kick: float, detail: bool, sole: float, hands: Optional[dict] = None, joints: Optional[dict] = None, ss: float = 2.0, jump_y: float = 0.0, scale: float = 1.0):
     W, HH = 2 * H["a"], 2 * H["b"]
     u = W / 100.0
     ank_y = sole - 4 * u
@@ -1020,14 +1020,32 @@ def _draw_side(p: Pen, char: dict, H: dict, Bd: dict, pose: str, expr: str, prop
         p.ink_ring(tp, ow, thick)
 
     S = (tcx + 0.05 * T["a"], chin + 0.14 * HH)
-    arm_end = (
-        (300 + 18 * u, chin - 0.28 * HH) if pose == "swing"
-        else (S[0] + 62 * u, S[1] - 6 * u) if pose == "point"
-        else (S[0] + 38 * u, S[1] - 46 * u) if pose == "wave"
-        else (S[0] + 24 * u, S[1] + 0.72 * HH)
-    )
-    p.stroke(curve(S, ((S[0] + arm_end[0]) / 2 + 8 * u, (S[1] + arm_end[1]) / 2), arm_end), 5.2 * u, mix(char["jacket"], INK, 0.5))
+    arm_sw = math.sin(phase * math.pi * 2) * (58 if pose == "run" else 34) if pose in ("walk", "march", "run") else 0.0
+    if hands:
+        key = "R" if "R" in hands else "L"
+        arm_end = (S[0] + max(42 * u, abs(hands[key][0]) * 0.72), S[1] + hands[key][1] * 0.75)
+    elif pose == "swing":
+        arm_end = (300 + 18 * u, chin - 0.28 * HH)
+    elif pose == "point":
+        arm_end = (S[0] + 62 * u, S[1] - 6 * u)
+    elif pose == "wave":
+        arm_end = (S[0] + 38 * u, S[1] - 46 * u)
+    else:
+        arm_end = (S[0] + 24 * u - arm_sw, S[1] + 0.72 * HH)
+    elbow = ((S[0] + arm_end[0]) / 2 + 8 * u, (S[1] + arm_end[1]) / 2 + 8 * u)
+    if hands and len(hands) == 2:
+        fS = (S[0] - 8 * u, S[1] + 2 * u)
+        fend = (arm_end[0] + 6 * u, arm_end[1] - 4 * u)
+        p.stroke(curve(fS, ((fS[0] + fend[0]) / 2 + 6 * u, (fS[1] + fend[1]) / 2 + 6 * u), fend), 5.0 * u, mix(char["jacket"], INK, 0.7))
+        p.dot(fend[0], fend[1], 5.2 * u)
+    p.stroke(curve(S, elbow, arm_end), 5.2 * u, mix(char["jacket"], INK, 0.5))
     p.dot(arm_end[0], arm_end[1], 5.5 * u)
+    if joints is not None:
+        for jname, pt in (("shoulder_right", S), ("elbow_right", elbow), ("hand_right", arm_end),
+                          ("shoulder_left", S), ("elbow_left", elbow), ("hand_left", arm_end),
+                          ("head", (300 + 4 * u, hc)), ("torso", (tcx, tcy))):
+            jx, jy = p.P(*pt)
+            joints[jname] = (jx / ss, jy / ss + jump_y * scale)
 
     hx = 300 + 4 * u
     hp = blob_pts(hx, hc, H)
