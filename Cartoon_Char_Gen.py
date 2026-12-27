@@ -704,7 +704,7 @@ def render_character(
     two = math.pi * 2
     light = rad(light_deg)
     thick = thick_angle(light)
-    is_side = (view == "side" or pose == "swing")
+    is_side = (view == "side" or pose in ("swing", "fly", "swim"))
     H = head_blob(seed, Bd["a"], 1) if is_side else head_blob(seed, Bd["a"], facing)
     if is_side:
         H["asym"] = 0.12
@@ -722,7 +722,7 @@ def render_character(
     )
 
     # Soft ground contact shadow (composited cleanly so opaque --bg alpha is preserved)
-    if pose != "swing":
+    if pose not in ("swing", "fly", "swim"):
         sh_s = 1.0 - abs(jump_y) / 300.0
         sh_layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
         sd = ImageDraw.Draw(sh_layer, "RGBA")
@@ -989,6 +989,15 @@ def _draw_side(p: Pen, char: dict, H: dict, Bd: dict, pose: str, expr: str, prop
             ank = (knee[0] + leg_len * 0.48 * math.sin(a), knee[1] + leg_len * 0.48 * math.cos(a))
             p.stroke([(300 + dx * u, hip_y), knee, ank], 5.8 * u, near_col if near else far_col)
             foot_stroke(ank, (ank[0] + 13 * u, ank[1] + 2 * u), char["boots"])
+    elif pose in ("fly", "swim"):
+        k_amp = 42 * u if pose == "swim" else 22 * u
+        k_freq = 4 if pose == "swim" else 2
+        for sgn, near in ((-1, False), (1, True)):
+            kick_y = math.sin(phase * math.pi * k_freq + (0 if near else math.pi)) * k_amp
+            knee = (300 - leg_len * 0.48, hip_y + 8 * u + kick_y * 0.5)
+            ank = (300 - leg_len * 0.94, hip_y + 12 * u + kick_y)
+            p.stroke([(300 + (0 if near else -5 * u), hip_y), knee, ank], 5.8 * u, near_col if near else far_col)
+            foot_stroke(ank, (ank[0] - 4 * u, ank[1] + 14 * u), char["boots"])
     else:
         swing = math.sin(phase * math.pi * 2) * (85 if pose == "run" else 65 if pose == "march" else 40) if pose in ("walk", "march", "run") else 0.0
         for sgn, near in ((-1, False), (1, True)):
@@ -1028,6 +1037,20 @@ def _draw_side(p: Pen, char: dict, H: dict, Bd: dict, pose: str, expr: str, prop
         arm_end = (300 + 18 * u, chin - 0.28 * HH)
     elif pose == "point":
         arm_end = (S[0] + 62 * u, S[1] - 6 * u)
+    elif pose == "fly":
+        flap = math.sin(phase * math.pi * 2) * 28 * u
+        arm_end = (S[0] + 28 * u, S[1] - 68 * u + flap)
+        fS = (S[0] - 8 * u, S[1] + 4 * u)
+        fend = (fS[0] + 22 * u, fS[1] - 62 * u - flap * 0.6)
+        p.stroke(curve(fS, ((fS[0] + fend[0]) / 2 - 12 * u, (fS[1] + fend[1]) / 2), fend), 5.0 * u, mix(char["jacket"], INK, 0.7))
+        p.dot(fend[0], fend[1], 5.2 * u)
+    elif pose == "swim":
+        ang = phase * math.pi * 2
+        arm_end = (S[0] + 54 * u * math.cos(ang), S[1] + 48 * u * math.sin(ang) - 10 * u)
+        fS = (S[0] - 6 * u, S[1] + 4 * u)
+        fend = (fS[0] + 54 * u * math.cos(ang + math.pi), fS[1] + 48 * u * math.sin(ang + math.pi) - 10 * u)
+        p.stroke(curve(fS, ((fS[0] + fend[0]) / 2, (fS[1] + fend[1]) / 2 - 14 * u), fend), 5.0 * u, mix(char["jacket"], INK, 0.7))
+        p.dot(fend[0], fend[1], 5.2 * u)
     elif pose == "wave":
         arm_end = (S[0] + 38 * u, S[1] - 46 * u)
     else:

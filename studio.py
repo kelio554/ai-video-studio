@@ -11,7 +11,7 @@ INK = cg.INK
 THEMES = {"day": ("#aee2ff", "#8ccf6a"), "sunset": ("#ffb482", "#9a6a5a"), "night": ("#1f2650", "#2f4a45"),
           "candy": ("#ffd6ec", "#b8e8c8"), "space": ("#0d0b24", "#2a2448"), "storm": ("#6b7488", "#4d6150")}
 ACTIONS = {"stand": "stand", "walk": "walk", "run": "run", "march": "march", "wave": "wave", "point": "point",
-           "sit": "sit", "jump": "jump", "fall": "fall", "fly": "jump", "swim": "run"}
+           "sit": "sit", "jump": "jump", "fall": "fall", "fly": "fly", "swim": "swim"}
 WEATHER = ["none", "rain", "storm", "wind", "snow"]
 
 # ---------- assets: name -> (width, height, mass, hands, grip(x,y fraction), solid) ----------
@@ -253,8 +253,8 @@ def simulate(s, draw=True):
                     key = c.get("hand", "R"); hands = {key: (125 if key == "R" else -125, 105)}
             expr = c.get("expr") or cg.CHARACTERS[c.get("char", "kid")]["default_expr"]
             pose = ACTIONS[action]
-            has_move_x = action in ("walk", "run") and "to_x" in c and c["to_x"] != c.get("x", W / 2)
-            view = "side" if has_move_x else c.get("view", "front")
+            has_move_x = action in ("walk", "run", "fly", "swim") and "to_x" in c and c["to_x"] != c.get("x", W / 2)
+            view = "side" if (has_move_x or action in ("fly", "swim")) else c.get("view", "front")
             facing = (1 if c["to_x"] >= c.get("x", W / 2) else -1) if has_move_x else c.get("facing", 1)
             base, joints = char_image(c.get("char", "kid"), pose, expr, phase, sc, tuple(sorted(hands.items())), view)
             joints = dict(joints)
@@ -275,13 +275,18 @@ def simulate(s, draw=True):
                 im = im.transpose(Image.FLIP_LEFT_RIGHT)
                 joints = {k: (im.width - v[0], v[1]) for k, v in joints.items()}
             left, top = x - 300 * sc, y - 975 * sc
-            if action == "swim":  # drop the ground shadow, then lay the whole body flat without cropping
-                im.putalpha(im.getchannel("A").point(lambda v: 0 if v < 80 else v))
-                bbox = im.getbbox()
-                if bbox: im = im.crop(bbox)
-                im = im.rotate(-75, expand=True)
-                left, top = x - im.width / 2, y - im.height * .7 + math.sin(t * 5) * 8
+            if action == "swim":
+                bob_y = math.sin(t * 5) * 6
+                left, top = x - im.width * .5, y - im.height * .64 + bob_y
             layer = paste(img, im, left, top)
+            if action == "swim":  # translucent front wave band so swimmer looks submerged in water
+                wl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                wd = ImageDraw.Draw(wl)
+                wy = y - 10 + math.sin(t * 4) * 5
+                pts = [(xx, wy + 8 * math.sin(xx / 45 + t * 3)) for xx in range(0, W + 11, 10)]
+                wd.polygon(pts + [(W, H), (0, H)], fill=(47, 134, 196, 145))
+                wd.line(pts, fill=(232, 248, 255, 220), width=4)
+                img.alpha_composite(wl)
             # collision mask: drop the soft ground shadow (low alpha)
             mask = layer.getchannel("A").point(lambda a: 255 if a > 128 else 0)
             pts = {} if action == "swim" else {k: (left + v[0], top + v[1]) for k, v in joints.items()}
