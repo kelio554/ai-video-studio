@@ -174,11 +174,23 @@ def validate(s):
 
 # ---------- simulation + drawing ----------
 @lru_cache(maxsize=256)
-def char_image(char, pose, expr, phase, scale, hands, view="front"):
+def char_image(char, pose, expr, phase, scale, hands, view="front", part=None):
     joints = {}
     im = cg.render_character(char, pose=pose, expr=expr, prop="none", view=view, phase=phase, scale=scale,
-                             hands=dict(hands) or None, joints=joints)
+                             hands=dict(hands) or None, joints=joints, part=part)
     return im, joints
+
+def lay_flat(body, head, pivot, angle, tilt, lift):
+    """Rotate the body around the head centre, then put a near-upright head (+hat, face) on top."""
+    n = 2 * max(body.size); c = n // 2
+    off = (c - int(pivot[0]), c - int(pivot[1]))
+    b, h = Image.new("RGBA", (n, n)), Image.new("RGBA", (n, n))
+    b.paste(body, off); h.paste(head, off)
+    b = b.rotate(angle, resample=Image.Resampling.BICUBIC, center=(c, c))
+    h = h.rotate(tilt, resample=Image.Resampling.BICUBIC, center=(c, c))
+    b.alpha_composite(h, (0, -lift))
+    box = b.getbbox()
+    return b.crop(box), (c - box[0], c - lift - box[1])
 
 def _blend(c1, c2, f):
     a, b = _hex_rgb(c1), _hex_rgb(c2)
@@ -295,12 +307,13 @@ def simulate(s, draw=True):
                 if need == 2: hands = {"L": (-iw * .42, 130), "R": (iw * .42, 130)}
                 else:
                     key = c.get("hand", "R"); hands = {key: (125 if key == "R" else -125, 105)}
-            expr = c.get("expr") or cg.CHARACTERS[c.get("char", "kid")]["default_expr"]
+            expr = c.get("expr") or ("shock" if action == "fall" else cg.CHARACTERS[c.get("char", "kid")]["default_expr"])
             pose = ACTIONS[action]
             has_move_x = action in ("walk", "run", "fly", "swim") and "to_x" in c and c["to_x"] != c.get("x", W / 2)
             view = "side" if (has_move_x or action in ("fly", "swim")) else c.get("view", "front")
             facing = (1 if c["to_x"] >= c.get("x", W / 2) else -1) if has_move_x else c.get("facing", 1)
-            base, joints = char_image(c.get("char", "kid"), pose, expr, phase, sc, tuple(sorted(hands.items())), view)
+            base, joints = char_image(c.get("char", "kid"), pose, expr, phase, sc, tuple(sorted(hands.items())), view,
+                                      "body" if action in ("fly", "swim") else None)
             joints = dict(joints)
             im = base.copy()
             if item:
@@ -318,18 +331,18 @@ def simulate(s, draw=True):
                     hx, hy = joints["hand_left" if k == "L" else "hand_right"]; r = 15 * sc
                     hd.ellipse((hx - r, hy - r, hx + r, hy + r), fill=INK)
             if action in ("fly", "swim"):
-                bbox = im.getbbox()
-                if bbox: im = im.crop(bbox)
-                im = im.rotate(-82 if action == "fly" else -88, expand=True)
-                if facing < 0: im = im.transpose(Image.FLIP_LEFT_RIGHT)
+                head, _ = char_image(c.get("char", "kid"), pose, expr, phase, sc, (), view, "head")
+                u = cg.BUILD[cg.CHARACTERS[c.get("char", "kid")]["build"]]["a"] / 50 * sc
+                im, (hx, hy) = lay_flat(im, head, joints["head"], -82 if action == "fly" else -75,
+                                        -10 if action == "fly" else -6, 0 if action == "fly" else int(35 * u))
+                if facing < 0:
+                    im = im.transpose(Image.FLIP_LEFT_RIGHT); hx = im.width - hx
                 joints = {}
+                left = max(0, min(W - im.width, x - im.width / 2))
                 if action == "fly":
-                    left = max(0, min(W - im.width, x - im.width / 2))
                     top = max(0, min(H - im.height, y - im.height / 2))
-                else:
-                    bob_y = math.sin(t * 5) * 6
-                    left = max(0, min(W - im.width, x - im.width / 2))
-                    top = max(0, min(H - im.height, y - im.height * 0.56 + bob_y))
+                else:  # keep eyes and mouth above the water line at y - 6
+                    top = y - 6 - 46 * u - hy + math.sin(t * 5) * 3
             else:
                 if view == "side" and facing < 0:
                     im = im.transpose(Image.FLIP_LEFT_RIGHT)

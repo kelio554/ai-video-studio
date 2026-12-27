@@ -690,6 +690,7 @@ def render_character(
     bg_color: Optional[str] = None,
     hands: Optional[dict] = None,
     joints: Optional[dict] = None,
+    part: Optional[str] = None,
 ) -> Image.Image:
     """Render a single cartoon character card (600x1000 * scale) as a PIL RGBA Image."""
     char = CHARACTERS[char_id]
@@ -751,7 +752,7 @@ def render_character(
         _draw_side(cp, char, H, Bd, pose, expr, prop, skin, light, thick, ow, phase, blink, seed, kick, detail, sole)
         cp.stroke([(300, 40), (425, 760)], 8, "#a07a4c")
     elif is_side:
-        _draw_side(cp, char, H, Bd, pose, expr, prop, skin, light, thick, ow, phase, blink, seed, 0.0, detail, sole, hands=hands, joints=joints, ss=ss, jump_y=jump_y, scale=scale)
+        _draw_side(cp, char, H, Bd, pose, expr, prop, skin, light, thick, ow, phase, blink, seed, 0.0, detail, sole, hands=hands, joints=joints, ss=ss, jump_y=jump_y, scale=scale, part=part)
     else:
         torso_bot = sole - 0.2 * HH if pose == "sit" else sole - Bd["legs"] * HH + bob
         chin = torso_bot - Bd["torso"] * HH
@@ -973,7 +974,11 @@ def render_character(
     return img.resize((int(600 * scale), int(1000 * scale)), Image.Resampling.LANCZOS)
 
 
-def _draw_side(p: Pen, char: dict, H: dict, Bd: dict, pose: str, expr: str, prop: str, skin: str, light: float, thick: float, ow: float, phase: float, blink: bool, seed: int, kick: float, detail: bool, sole: float, hands: Optional[dict] = None, joints: Optional[dict] = None, ss: float = 2.0, jump_y: float = 0.0, scale: float = 1.0):
+def _draw_side(p: Pen, char: dict, H: dict, Bd: dict, pose: str, expr: str, prop: str, skin: str, light: float, thick: float, ow: float, phase: float, blink: bool, seed: int, kick: float, detail: bool, sole: float, hands: Optional[dict] = None, joints: Optional[dict] = None, ss: float = 2.0, jump_y: float = 0.0, scale: float = 1.0, part: Optional[str] = None):
+    main = p
+    if part:  # fly/swim: body and head go to separate layers
+        spare = Pen(Image.new("RGBA", main.img.size), main.ss)
+        p = spare if part == "head" else main
     W, HH = 2 * H["a"], 2 * H["b"]
     u = W / 100.0
     ank_y = sole - 4 * u
@@ -1047,17 +1052,19 @@ def _draw_side(p: Pen, char: dict, H: dict, Bd: dict, pose: str, expr: str, prop
     elif pose == "point":
         arm_end = (S[0] + 62 * u, S[1] - 6 * u)
     elif pose == "fly":
-        flap = math.sin(phase * math.pi * 2) * 14 * u
-        arm_end = (S[0] + 34 * u, chin - 1.32 * HH + flap)
+        flap = math.sin(phase * math.pi * 2) * 8 * u
+        arm_end = (S[0] + 62 * u + flap, max(24.0, chin - 2.3 * HH))  # well past the head
         fS = (S[0] - 8 * u, S[1] + 6 * u)
-        fend = (fS[0] + 10 * u, chin - 1.24 * HH - flap * 0.6)
-        p.stroke(curve(fS, ((fS[0] + fend[0]) / 2 - 14 * u, (fS[1] + fend[1]) / 2), fend), 5.0 * u, mix(char["jacket"], INK, 0.7))
+        fend = (S[0] + 88 * u - flap, max(24.0, chin - 2.1 * HH))
+        p.stroke(curve(fS, (S[0] + 100 * u, chin - 0.3 * HH), fend), 5.0 * u, mix(char["jacket"], INK, 0.7))
         p.dot(fend[0], fend[1], 5.4 * u)
     elif pose == "swim":
         ang = phase * math.pi * 2
-        arm_end = (S[0] + 58 * u * math.cos(ang), S[1] - 85 * u * math.sin(ang) - 12 * u)
+        def stroke_end(a):  # -x is up (out of the water) after the body is laid flat
+            return (S[0] - 115 * u * math.sin(a), S[1] - 70 * u * math.cos(a))
+        arm_end = stroke_end(ang)
         fS = (S[0] - 8 * u, S[1] + 4 * u)
-        fend = (fS[0] + 58 * u * math.cos(ang + math.pi), fS[1] - 85 * u * math.sin(ang + math.pi) - 12 * u)
+        fend = stroke_end(ang + math.pi)
         p.stroke(curve(fS, ((fS[0] + fend[0]) / 2 - 12 * u, (fS[1] + fend[1]) / 2), fend), 5.0 * u, mix(char["jacket"], INK, 0.7))
         p.dot(fend[0], fend[1], 5.4 * u)
     elif pose == "wave":
@@ -1065,6 +1072,8 @@ def _draw_side(p: Pen, char: dict, H: dict, Bd: dict, pose: str, expr: str, prop
     else:
         arm_end = (S[0] + 24 * u - arm_sw, S[1] + 0.72 * HH)
     elbow = ((S[0] + arm_end[0]) / 2 + 8 * u, (S[1] + arm_end[1]) / 2 + 8 * u)
+    if pose == "fly" and not hands:
+        elbow = (S[0] + 78 * u, chin - 0.4 * HH)
     if hands and len(hands) == 2:
         fS = (S[0] - 8 * u, S[1] + 2 * u)
         fend = (arm_end[0] + 6 * u, arm_end[1] - 4 * u)
@@ -1079,6 +1088,8 @@ def _draw_side(p: Pen, char: dict, H: dict, Bd: dict, pose: str, expr: str, prop
             jx, jy = p.P(*pt)
             joints[jname] = (jx / ss, jy / ss + jump_y * scale)
 
+    if part:
+        p = main if part == "head" else spare
     hx = 300 + 4 * u
     hp = blob_pts(hx, hc, H)
     p.shaded_fill(hp, skin, mul(skin, SH_WHITE if skin == "#fbf8f4" else SH_SKIN), light, H["a"])
