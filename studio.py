@@ -59,18 +59,28 @@ def draw_asset(name, t=0.0):
         d.rounded_rectangle((12, 34, 36, 42), 2, fill="#ffffff")
         d.line((19, 79, 31, 79), fill="#eef2f7", width=3)
     elif name == "shirt":
-        pts = [(40, 5), (60, 22), (90, 22), (110, 5), (148, 35), (125, 62), (112, 52), (112, 126),
-               (38, 126), (38, 52), (25, 62), (2, 35)]
-        d.polygon(pts, fill="#4f8fe8", outline=INK, width=5)
-        d.polygon([(92, 22), (110, 5), (148, 35), (125, 62), (112, 52), (112, 126), (92, 126)], fill="#3a72c4")
-        d.polygon(pts, outline=INK, width=5)
-        d.arc((56, 8, 94, 32), 0, 180, fill="#22457a", width=4)
-        d.line((40, 116, 110, 116), fill="#7cb1f7", width=3)
+        # Rounded classic t-shirt with ribbed collar, sleeve cuffs, pocket, and fold shadow
+        body = [(42, 10), (108, 10), (146, 36), (128, 66), (112, 54), (112, 125), (38, 125), (38, 54), (22, 66), (4, 36)]
+        d.polygon(body, fill="#4a8be8", outline=INK, width=5)
+        d.polygon([(94, 12), (108, 10), (146, 36), (128, 66), (112, 54), (112, 123), (94, 123)], fill="#346ec2")
+        d.line((18, 42, 38, 54), fill="#7cb1f7", width=4)
+        d.line((132, 42, 112, 54), fill="#29579c", width=4)
+        d.line((40, 115, 110, 115), fill="#7cb1f7", width=4)
+        d.pieslice((52, -4, 98, 30), 0, 180, fill="#244f8c", outline=INK, width=4)
+        d.arc((48, -2, 102, 35), 10, 170, fill="#7cb1f7", width=4)
+        d.rounded_rectangle((84, 46, 104, 66), 3, fill="#3b78cf", outline=INK, width=3)
+        d.line((84, 52, 104, 52), fill=INK, width=2)
+        d.polygon(body, outline=INK, width=5)
     elif name == "ball":
-        d.ellipse((0, 0, 89, 89), fill="#ef4d42", **o)
-        d.pieslice((0, 0, 89, 89), 40, 160, fill="#c9362e", outline=INK, width=3)
-        d.arc((8, 8, 82, 82), 140, 310, fill="#ffd966", width=5)
-        d.ellipse((16, 13, 35, 29), fill="#ffd7d2")
+        # Crisp multi-panel cartoon beach/sports ball with glossy highlight
+        d.ellipse((2, 2, 87, 87), fill="#f25749", outline=INK, width=5)
+        d.pieslice((2, 2, 87, 87), -20, 70, fill="#ffd84d", outline=INK, width=4)
+        d.pieslice((2, 2, 87, 87), 110, 210, fill="#4aa8e0", outline=INK, width=4)
+        d.pieslice((2, 2, 87, 87), 210, 290, fill="#ffffff", outline=INK, width=4)
+        d.ellipse((35, 35, 54, 54), fill="#ffffff", outline=INK, width=4)
+        d.arc((7, 7, 82, 82), 18, 125, fill=(33, 22, 48, 95), width=9)
+        d.ellipse((15, 12, 32, 26), fill=(255, 255, 255, 225))
+        d.ellipse((2, 2, 87, 87), outline=INK, width=5)
     elif name == "box":
         d.rectangle((0, 0, 129, 109), fill="#c99457", **o)
         d.rectangle((92, 3, 127, 107), fill="#ad7a43")
@@ -111,18 +121,21 @@ def draw_asset(name, t=0.0):
         d.arc((40, 38, 128, 126), 190, 300, fill="#fff2b2", width=7)
     elif name == "solar_system":
         c = 300
-        d.ellipse((c - 52, c - 52, c + 52, c + 52), fill=(255, 216, 77, 80))
+        d.ellipse((c - 54, c - 54, c + 54, c + 54), fill=(255, 216, 77, 110))
         d.ellipse((c - 36, c - 36, c + 36, c + 36), fill="#ffd84d", **o)
         for i, (color, r) in enumerate(zip(("#b9b1a8", "#e8b86d", "#4f8fe8", "#d9603b", "#d8a978", "#e3cf8e", "#8fd6dc", "#4966c9"),
                                            (7, 11, 12, 9, 24, 20, 15, 15))):
             R = 58 + i * 31; a = t * 2 / (1 + i * .6) + i * 2.1
-            d.ellipse((c - R, c - R, c + R, c + R), outline=(255, 255, 255, 80))
+            d.ellipse((c - R, c - R, c + R, c + R), outline=(255, 255, 255, 150), width=5)
+            d.ellipse((c - R, c - R, c + R, c + R), outline=(65, 56, 92, 190), width=2)
             x, y = c + R * math.cos(a), c + R * math.sin(a)
-            if i == 5:  # Saturn ring
-                d.arc((x - r * 1.9, y - r * 0.65, x + r * 1.9, y + r * 0.65), 180, 360, fill="#f2e2b3", width=4)
-            d.ellipse((x - r, y - r, x + r, y + r), fill=color, outline=INK, width=2)
-            if i == 5:
-                d.arc((x - r * 1.9, y - r * 0.65, x + r * 1.9, y + r * 0.65), 0, 180, fill="#f2e2b3", width=4)
+            if i == 5:  # Saturn back ring (visible on light & dark sky)
+                d.arc((x - r * 2.1, y - r * 0.72, x + r * 2.1, y + r * 0.72), 180, 360, fill=INK, width=9)
+                d.arc((x - r * 2.1, y - r * 0.72, x + r * 2.1, y + r * 0.72), 180, 360, fill="#f5d98a", width=5)
+            d.ellipse((x - r, y - r, x + r, y + r), fill=color, outline=INK, width=3)
+            if i == 5:  # Saturn front ring
+                d.arc((x - r * 2.1, y - r * 0.72, x + r * 2.1, y + r * 0.72), 0, 180, fill=INK, width=9)
+                d.arc((x - r * 2.1, y - r * 0.72, x + r * 2.1, y + r * 0.72), 0, 180, fill="#f5d98a", width=5)
     return im
 
 def load_custom(name):
@@ -167,7 +180,27 @@ def char_image(char, pose, expr, phase, scale, hands, view="front"):
                              hands=dict(hands) or None, joints=joints)
     return im, joints
 
-def weather_layer(d, W, H, kind, wind, t):
+def _blend(c1, c2, f):
+    a, b = _hex_rgb(c1), _hex_rgb(c2)
+    return tuple(int(x + (y - x) * f) for x, y in zip(a, b))
+
+def background_layer(d, W, H, ground, theme_name, t):
+    sky, gnd = THEMES[theme_name]
+    if theme_name != "space":
+        cloud_col = _blend(sky, "#ffffff", 0.72 if theme_name != "night" else 0.25)
+        for ci, (cx0, cy, s, spd) in enumerate(((110, 150, 1.0, 14), (420, 105, 0.85, 10), (630, 210, 1.15, 18))):
+            cx = (cx0 + t * spd) % (W + 200) - 100
+            for dx, dy, rx, ry in ((-38, 12, 34, 22), (0, 0, 46, 30), (40, 12, 32, 20)):
+                d.ellipse((cx + (dx - rx) * s, cy + (dy - ry) * s, cx + (dx + rx) * s, cy + (dy + ry) * s), fill=cloud_col)
+    # 2 layered distant hills for depth
+    far_col = _blend(sky, gnd, 0.38)
+    mid_col = _blend(sky, gnd, 0.65)
+    far_pts = [(x, ground - 95 - 38 * math.sin(x / 155 + 0.4) - 18 * math.cos(x / 80)) for x in range(-20, W + 30, 20)]
+    d.polygon(far_pts + [(W + 20, ground), (-20, ground)], fill=far_col)
+    mid_pts = [(x, ground - 48 - 26 * math.sin(x / 120 + 2.0)) for x in range(-20, W + 30, 20)]
+    d.polygon(mid_pts + [(W + 20, ground), (-20, ground)], fill=mid_col)
+
+def weather_layer(d, W, H, kind, wind, t, ground=None):
     rng = random.Random(7)
     if kind in ("rain", "storm", "snow", "wind"):
         for _ in range({"rain": 220, "storm": 400, "snow": 180, "wind": 50}[kind]):
@@ -177,6 +210,13 @@ def weather_layer(d, W, H, kind, wind, t):
             if kind == "snow": d.ellipse((x - 4 * k, y - 4 * k, x + 4 * k, y + 4 * k), fill="white")
             elif kind == "wind": d.ellipse((x, y, x + 16 * k, y + 8 * k), fill="#c98b3b")
             else: d.line((x, y, x + vx * .025, y + 30 * k), fill=(220, 238, 255, 170), width=2)
+    if kind in ("rain", "storm") and ground is not None:
+        srng = random.Random(int(t * 10) + 19)
+        for _ in range(18 if kind == "rain" else 34):
+            sx = srng.random() * W
+            sy = ground + srng.uniform(-4, 10)
+            r = srng.uniform(5, 11)
+            d.arc((sx - r, sy - r * 0.5, sx + r, sy + r * 0.5), 180, 360, fill=(230, 245, 255, 210), width=2)
 
 def paste(canvas, sprite, x, y):
     layer = Image.new("RGBA", canvas.size); layer.paste(sprite, (int(x), int(y)))
@@ -197,6 +237,7 @@ def simulate(s, draw=True):
     for i in range(max(1, round(dur * fps))):
         t = i / fps
         img = Image.new("RGBA", (W, H), theme[0]); d = ImageDraw.Draw(img)
+        background_layer(d, W, H, ground, s.get("theme", "day"), t)
         d.rectangle((0, ground, W, H), fill=theme[1]); d.line((0, ground, W, ground), fill=INK, width=5)
         solids, held = {}, []
         boxes = []
@@ -240,7 +281,10 @@ def simulate(s, draw=True):
             x = c.get("x", W / 2) + (c.get("to_x", c.get("x", W / 2)) - c.get("x", W / 2)) * p
             y = c.get("y", ground)
             y += (c.get("to_y", y) - y) * p
-            if action == "fall" and g: y = min(ground, c.get("y", ground - 500) + .5 * g * t * t)
+            if action == "fall":
+                min_y = min(ground, int(975 * sc) + 20)
+                start_y = max(min_y, c.get("y", min_y))
+                y = min(ground, start_y + .5 * g * t * t) if g else start_y
             if action == "fly": y += math.sin(t * 4) * 18
             phase = round((t * {"run": 2.0, "swim": 1.5}.get(action, 1.0)) % 1 * 12) / 12 % 1
             if action == "jump": phase = round((t % 1) * 12) / 24
@@ -260,8 +304,9 @@ def simulate(s, draw=True):
             joints = dict(joints)
             im = base.copy()
             if item:
+                hold_sc = sc * 1.45
                 thing = draw_asset(item, t)
-                thing = thing.resize((max(1, int(thing.width * sc)), max(1, int(thing.height * sc))))
+                thing = thing.resize((max(1, int(thing.width * hold_sc)), max(1, int(thing.height * hold_sc))))
                 L, R = joints["hand_left"], joints["hand_right"]
                 if len(hands) == 2:
                     ax, ay = (L[0] + R[0]) / 2, (L[1] + R[1]) / 2
@@ -307,7 +352,7 @@ def simulate(s, draw=True):
                 errors.append({"type": "penetration", "a": A, "b": B, "joint": joint, "pixels": n, "frame": i,
                                "time": round(t, 2), "area": both.getbbox(),
                                "hint": "move x/to_x, change scale, or list the pair in 'allow'"})
-        weather_layer(d := ImageDraw.Draw(img, "RGBA"), W, H, kind, wind, t)
+        weather_layer(d := ImageDraw.Draw(img, "RGBA"), W, H, kind, wind, t, ground=ground)
         if kind == "storm" and i % max(1, fps * 2) == fps // 2:
             img = Image.alpha_composite(img, Image.new("RGBA", img.size, (255, 255, 255, 150)))
         yield i, img, errors
