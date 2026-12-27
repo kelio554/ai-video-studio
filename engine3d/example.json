@@ -1,0 +1,9 @@
+{"size":[720,1280],"fps":30,"shots":[
+{"duration":3,"mood":"palace","caption":"พวกเขา หัวเราะ เยาะ เขา",
+ "camera":{"from":[1,3,10],"to":[0,2.5,8],"look":[0,1.6,0]},
+ "objects":[{"type":"box","pos":[0,0,0],"dim":[2.2,0.05,12]},{"type":"pillar","pos":[-3,0,-2]},{"type":"pillar","pos":[3,0,-2]},{"type":"jar","pos":[1,0,-1],"size":1.1},{"type":"lamp","pos":[-2.2,0,1]}],
+ "characters":[{"pos":[-0.9,0,1]},{"pos":[-2,0,-2],"expr":"happy","color":"#3f7a55"}]},
+{"duration":3,"mood":"night","caption":"แต่คืนนั้น ลูกบอล ก็ร่วง",
+ "camera":{"from":[-2,4,9],"to":[0,2,6],"look":[0,1.5,0]},
+ "objects":[{"type":"jar","pos":[0.6,0,-0.5]},{"type":"tree","pos":[-3,0,-4],"size":1.6},{"type":"lamp","pos":[-1.8,0,0.5]}],
+ "characters":[{"pos":[-3,0,1.2],"to":[-1,0,1.2],"expr":"shock"}]}]}

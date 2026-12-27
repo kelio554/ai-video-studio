@@ -1,0 +1,59 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const MOOD={palace:['#5a2430','#7a4a3a','#ffd9a0',1.2],day:['#8fcfff','#79b957','#fff4e0',2.0],night:['#1c2a66','#3a3f66','#9fb4ff',1.0],sunset:['#ff9e8a','#8a6a50','#ffb060',1.8]};
+let R,S,C,cv,g,comp,bokeh,shot,chars=[],W,H;
+const mat=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.7,...o});
+function mesh(geo,m,x,y,z){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;S.add(o);return o}
+function toon(c){const k=document.createElement('canvas');k.width=256;k.height=448;const x=k.getContext('2d');
+ x.lineWidth=9;x.strokeStyle='#1b1220';x.lineJoin=x.lineCap='round';
+ const P=()=>{x.fill();x.stroke()};
+ x.fillStyle=c.color||'#2f5fb0';x.beginPath();x.moveTo(90,210);x.lineTo(166,210);x.lineTo(190,420);x.lineTo(66,420);x.closePath();P();
+ x.fillStyle='#e8b93a';x.fillRect(78,300,100,24);
+ x.fillStyle='#fbf8f4';x.beginPath();x.ellipse(128,128,100,92,0,0,7);P();
+ const e=c.expr||'neutral';x.beginPath();
+ for(const s of[-1,1]){const X=128+s*36;
+  const tilt=e==='angry'?-14*s:e==='sad'?12*s:0;x.moveTo(X-20,92-tilt);x.lineTo(X+20,92+tilt);
+  if(e==='happy'){x.moveTo(X-12,124);x.quadraticCurveTo(X,108,X+12,124)}else{x.moveTo(X+7,118);x.arc(X,118,7,0,7)}}
+ x.stroke();x.beginPath();
+ if(e==='happy'){x.arc(128,154,28,0,3.14);x.closePath();x.fillStyle='#8a2f3a';P()}
+ else if(e==='shock'){x.ellipse(128,170,16,22,0,0,7);x.fillStyle='#8a2f3a';P()}
+ else{x.moveTo(108,170);x.quadraticCurveTo(128,e==='neutral'?170:156,148,170);x.stroke()}
+ const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;return t}
+function prop(o){const [x,y,z]=o.pos,s=o.size||1;
+ if(o.type==='jar'){const gold=mat('#e0ad3c',{metalness:.85,roughness:.3});
+  const p=[[0,0],[.75,0],[1,.5],[1.05,1.3],[.8,2],[.45,2.25],[.5,2.4],[0,2.55]].map(a=>new T.Vector2(a[0]*s,a[1]*s));
+  mesh(new T.LatheGeometry(p,48),mat('#8d8794',{metalness:.6,roughness:.45}),x,y,z);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4,h=mesh(new T.ConeGeometry(.16*s,.55*s,12),gold,x+Math.cos(a)*1.15*s,y+1.4*s,z+Math.sin(a)*1.15*s);h.rotation.set(Math.sin(a)*1.9,0,-Math.cos(a)*1.9)}}
+ else if(o.type==='pillar'){mesh(new T.CylinderGeometry(.35*s,.4*s,6*s,24),mat(o.color||'#b9b0a8'),x,y+3*s,z);mesh(new T.BoxGeometry(s,.35*s,s),mat('#d8cfc0'),x,y+6*s,z)}
+ else if(o.type==='tree'){mesh(new T.CylinderGeometry(.18*s,.28*s,1.6*s,10),mat('#6b4630'),x,y+.8*s,z);for(const[a,b,r]of[[0,2.2,1],[-.6,1.8,.7],[.6,1.9,.75]])mesh(new T.IcosahedronGeometry(r*s,2),mat('#4f9a48',{flatShading:true}),x+a*s,y+b*s,z)}
+ else if(o.type==='lamp'){mesh(new T.CylinderGeometry(.06,.1,1.4*s,8),mat('#4a3320'),x,y+.7*s,z);mesh(new T.SphereGeometry(.18*s),mat('#ffb040',{emissive:'#ff8a20',emissiveIntensity:3}),x,y+1.55*s,z);const l=new T.PointLight('#ff9a40',8,8);l.position.set(x,y+1.7*s,z);S.add(l)}
+ else mesh(new T.BoxGeometry(...(o.dim||[s,s,s])),mat(o.color||'#a03038'),x,y+(o.dim?o.dim[1]:s)/2,z)}
+window.setup=async(c,i)=>{shot=c.shots[i];[W,H]=c.size||[720,1280];
+ R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H,false);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;
+ cv=document.createElement('canvas');cv.width=W;cv.height=H;g=cv.getContext('2d');document.body.appendChild(cv);
+ const M=MOOD[shot.mood||'day'];S=new T.Scene();S.background=new T.Color(M[0]);S.fog=new T.Fog(M[0],18,45);
+ S.add(new T.HemisphereLight('#ffffff',M[1],.9));const sun=new T.DirectionalLight(M[2],M[3]);sun.position.set(5,10,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15});S.add(sun);
+ const fl=mesh(new T.PlaneGeometry(80,80),mat(M[1]),0,0,0);fl.rotation.x=-Math.PI/2;
+ for(const o of shot.objects||[]){if(o.type==='glb'){const gl=await new GLTFLoader().loadAsync('/asset/'+o.file),m=gl.scene,b=new T.Box3().setFromObject(m),k=(o.size||2)/(b.max.y-b.min.y);
+   m.scale.setScalar(k);const w=new T.Group();m.position.y=-b.min.y*k;w.add(m);w.position.set(...o.pos);w.rotation.y=(o.rot||0)*Math.PI/180;m.traverse(n=>{n.castShadow=n.receiveShadow=true});S.add(w)}else prop(o)}
+ chars=(shot.characters||[]).map(c=>{const s=c.size||2.4,m=mesh(new T.PlaneGeometry(s*256/448,s),new T.MeshBasicMaterial({map:toon(c),alphaTest:.5,side:T.DoubleSide,toneMapped:false}),0,0,0);
+   m.receiveShadow=false;m.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:m.material.map,alphaTest:.5});return{m,c,s}});
+ C=new T.PerspectiveCamera(shot.fov||40,W/H,.1,100);comp=new EffectComposer(R);comp.addPass(new RenderPass(S,C));
+ bokeh=new BokehPass(S,C,{focus:8,aperture:shot.aperture??.004,maxblur:.012});comp.addPass(bokeh);comp.addPass(new OutputPass())};
+window.frame=(t)=>{const d=shot.duration,p=Math.min(1,t/d),e=p*p*(3-2*p),mix=(a,b)=>a.map((v,i)=>v+((b||a)[i]-v)*e),K=shot.camera;
+ const pos=mix(K.from,K.to),look=mix(K.look,K.lookTo);C.position.set(...pos);C.lookAt(...look);
+ bokeh.uniforms.focus.value=Math.hypot(...pos.map((v,i)=>v-look[i]));
+ for(const{m,c,s}of chars){const q=mix(c.pos,c.to),mv=c.to&&p<1;m.position.set(q[0],q[1]+s/2-.06*s+(mv?Math.abs(Math.sin(t*9))*.09:Math.sin(t*2.5)*.012),q[2]);m.rotation.set(0,Math.atan2(pos[0]-q[0],pos[2]-q[2]),mv?Math.sin(t*9)*.05:0)}
+ comp.render();g.drawImage(R.domElement,0,0);
+ const words=(shot.caption||'').split(/\s+/).filter(Boolean);
+ if(words.length){const n=shot.wordsPerCaption||2,G=[];for(let i=0;i<words.length;i+=n)G.push(words.slice(i,i+n).join(' '));
+  const txt=G[Math.min(G.length-1,Math.floor(p*G.length))];g.font=`900 ${W*.085}px "Noto Sans Thai",Loma,sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=W*.018;g.strokeStyle='#000';g.fillStyle='#fff';g.strokeText(txt,W/2,H*.68,W*.92);g.fillText(txt,W/2,H*.68,W*.92)}
+ return cv.toDataURL('image/jpeg',.92).split(',')[1]};
+</script>

@@ -131,3 +131,15 @@ Units are metres: x right, y up, z away from the camera. Write the world yoursel
 - `camera`: {"from":{"pos":[x,y,z],"yaw":deg},"to":{...},"focal":1.1,"horizon":0.45}
 - also `theme`, `weather`, `physics`, `duration`, `fps`, `size`, `allow`
 Example: example3d.json
+
+## engine3d (three.js) สำหรับงานคุณภาพสูง
+ใช้แทน `"mode": "3d"` เดิม แนะนำให้รันบน Colab หรือ PC (Chromium รันบน Termux ตรง ๆ ไม่ได้)
+```bash
+cd engine3d && npm i && pip install playwright && playwright install --with-deps chromium
+apt-get install -y fonts-thai-tlwg fonts-noto-core
+python render.py example.json out.mp4     # --still = ภาพตัวอย่างช็อตละ 1 ภาพ
+```
+- JSON: `shots[]` = `duration`, `mood` (palace/day/night/sunset), `caption` (เว้นวรรคระหว่างคำ), `camera` {from,to,look,lookTo}, `objects`, `characters` {pos,to,expr,color,size}
+- `objects.type`: box, pillar, jar, tree, lamp, glb (`file` วางข้างไฟล์ JSON, `size` = ความสูง, `rot` = องศา)
+- เสียง: ใส่ `"audio": "voice.mp3"` ที่ระดับบนสุด (ต้องยาวเท่าหรือสั้นกว่าวิดีโอ)
+- ซับแบ่งเวลาเท่ากันในแต่ละช็อต ยังไม่ซิงก์ตามเสียง และยังไม่เล่นแอนิเมชันใน GLB
