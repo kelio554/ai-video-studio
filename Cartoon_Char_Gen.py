@@ -722,7 +722,7 @@ def render_character(
     )
 
     # Soft ground contact shadow (composited cleanly so opaque --bg alpha is preserved)
-    if pose not in ("swing", "fly", "swim"):
+    if pose not in ("swing", "fly", "swim", "fall"):
         sh_s = 1.0 - abs(jump_y) / 300.0
         sh_layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
         sd = ImageDraw.Draw(sh_layer, "RGBA")
@@ -769,9 +769,11 @@ def render_character(
                 cp.stroke(curve(h, k, f), leg_w, leg_col)
                 foot_stroke((f[0] - side * 2 * u, f[1]), (f[0] + side * 12 * u, f[1] - 5 * u), char["boots"])
         elif pose == "fall":
+            fl = math.sin(two * phase * 2) * 28 * u
+            fl2 = math.cos(two * phase * 2) * 22 * u
             for i, (h, k, f) in enumerate([
-                ((300 - 15 * u, hip_y), (300 - 46 * u, hip_y + 0.5 * HH), (300 - 70 * u, hip_y + 0.72 * HH)),
-                ((300 + 15 * u, hip_y), (300 + 50 * u, hip_y + 0.45 * HH), (300 + 76 * u, hip_y + 0.22 * HH)),
+                ((300 - 15 * u, hip_y), (300 - 46 * u - fl * 0.4, hip_y + 0.5 * HH + fl2 * 0.5), (300 - 70 * u - fl, hip_y + 0.68 * HH + fl2)),
+                ((300 + 15 * u, hip_y), (300 + 50 * u - fl * 0.4, hip_y + 0.45 * HH - fl2 * 0.5), (300 + 76 * u + fl, hip_y + 0.30 * HH - fl2)),
             ]):
                 cp.stroke(curve(h, k, f), leg_w, leg_col)
                 foot_stroke(f, (f[0] + (14 if i else -14) * u, f[1] + (-6 if i else 4) * u), char["boots"])
@@ -828,7 +830,13 @@ def render_character(
             for side in (-1, 1):
                 S = sh(side)
                 arms.append(([S, (tcx + side * (1.1 * T["a"] + 6 * u), S[1] + 0.4 * HH), (tcx + side * (1.2 * T["a"] + 10 * u), torso_bot + 0.04 * HH)], False))
-        elif pose in ("fall", "jump"):
+        elif pose == "fall":
+            af = math.sin(two * phase * 2) * 30 * u
+            for side in (-1, 1):
+                S = sh(side)
+                arms.append(([S, (tcx + side * (1.18 * T["a"] + 16 * u), S[1] - 0.20 * HH + side * af * 0.5),
+                              (tcx + side * (1.35 * T["a"] + 30 * u), S[1] - 0.62 * HH + side * af)], False))
+        elif pose == "jump":
             for side in (-1, 1):
                 S = sh(side)
                 arms.append(([S, (tcx + side * (1.15 * T["a"] + 12 * u), S[1] - 0.25 * HH), (tcx + side * (1.3 * T["a"] + 24 * u), S[1] - 0.68 * HH)], False))
@@ -990,14 +998,14 @@ def _draw_side(p: Pen, char: dict, H: dict, Bd: dict, pose: str, expr: str, prop
             p.stroke([(300 + dx * u, hip_y), knee, ank], 5.8 * u, near_col if near else far_col)
             foot_stroke(ank, (ank[0] + 13 * u, ank[1] + 2 * u), char["boots"])
     elif pose in ("fly", "swim"):
-        k_amp = 42 * u if pose == "swim" else 22 * u
+        k_amp = 42 * u if pose == "swim" else 20 * u
         k_freq = 4 if pose == "swim" else 2
         for sgn, near in ((-1, False), (1, True)):
-            kick_y = math.sin(phase * math.pi * k_freq + (0 if near else math.pi)) * k_amp
-            knee = (300 - leg_len * 0.48, hip_y + 8 * u + kick_y * 0.5)
-            ank = (300 - leg_len * 0.94, hip_y + 12 * u + kick_y)
-            p.stroke([(300 + (0 if near else -5 * u), hip_y), knee, ank], 5.8 * u, near_col if near else far_col)
-            foot_stroke(ank, (ank[0] - 4 * u, ank[1] + 14 * u), char["boots"])
+            kick_x = math.sin(phase * math.pi * k_freq + (0 if near else math.pi)) * k_amp
+            knee = (300 + kick_x * 0.45 + (0 if near else -8 * u), hip_y + leg_len * 0.48)
+            ank = (300 + kick_x + (0 if near else -12 * u), ank_y - abs(kick_x) * 0.15)
+            p.stroke([(300 + (0 if near else -6 * u), hip_y), knee, ank], 5.8 * u, near_col if near else far_col)
+            foot_stroke(ank, (ank[0] + 10 * u, ank[1] + 6 * u), char["boots"])
     else:
         swing = math.sin(phase * math.pi * 2) * (85 if pose == "run" else 65 if pose == "march" else 40) if pose in ("walk", "march", "run") else 0.0
         for sgn, near in ((-1, False), (1, True)):
@@ -1032,25 +1040,26 @@ def _draw_side(p: Pen, char: dict, H: dict, Bd: dict, pose: str, expr: str, prop
     arm_sw = math.sin(phase * math.pi * 2) * (58 if pose == "run" else 34) if pose in ("walk", "march", "run") else 0.0
     if hands:
         key = "R" if "R" in hands else "L"
-        arm_end = (S[0] + max(42 * u, abs(hands[key][0]) * 0.72), S[1] + hands[key][1] * 0.75)
+        reach = max(78 * u, abs(hands[key][0]) * 1.1) if len(hands) == 2 else max(48 * u, abs(hands[key][0]) * 0.78)
+        arm_end = (S[0] + reach, S[1] + hands[key][1] * (0.55 if len(hands) == 2 else 0.72))
     elif pose == "swing":
         arm_end = (300 + 18 * u, chin - 0.28 * HH)
     elif pose == "point":
         arm_end = (S[0] + 62 * u, S[1] - 6 * u)
     elif pose == "fly":
-        flap = math.sin(phase * math.pi * 2) * 28 * u
-        arm_end = (S[0] + 28 * u, S[1] - 68 * u + flap)
-        fS = (S[0] - 8 * u, S[1] + 4 * u)
-        fend = (fS[0] + 22 * u, fS[1] - 62 * u - flap * 0.6)
-        p.stroke(curve(fS, ((fS[0] + fend[0]) / 2 - 12 * u, (fS[1] + fend[1]) / 2), fend), 5.0 * u, mix(char["jacket"], INK, 0.7))
-        p.dot(fend[0], fend[1], 5.2 * u)
+        flap = math.sin(phase * math.pi * 2) * 14 * u
+        arm_end = (S[0] + 34 * u, chin - 1.32 * HH + flap)
+        fS = (S[0] - 8 * u, S[1] + 6 * u)
+        fend = (fS[0] + 10 * u, chin - 1.24 * HH - flap * 0.6)
+        p.stroke(curve(fS, ((fS[0] + fend[0]) / 2 - 14 * u, (fS[1] + fend[1]) / 2), fend), 5.0 * u, mix(char["jacket"], INK, 0.7))
+        p.dot(fend[0], fend[1], 5.4 * u)
     elif pose == "swim":
         ang = phase * math.pi * 2
-        arm_end = (S[0] + 54 * u * math.cos(ang), S[1] + 48 * u * math.sin(ang) - 10 * u)
-        fS = (S[0] - 6 * u, S[1] + 4 * u)
-        fend = (fS[0] + 54 * u * math.cos(ang + math.pi), fS[1] + 48 * u * math.sin(ang + math.pi) - 10 * u)
-        p.stroke(curve(fS, ((fS[0] + fend[0]) / 2, (fS[1] + fend[1]) / 2 - 14 * u), fend), 5.0 * u, mix(char["jacket"], INK, 0.7))
-        p.dot(fend[0], fend[1], 5.2 * u)
+        arm_end = (S[0] + 58 * u * math.cos(ang), S[1] - 85 * u * math.sin(ang) - 12 * u)
+        fS = (S[0] - 8 * u, S[1] + 4 * u)
+        fend = (fS[0] + 58 * u * math.cos(ang + math.pi), fS[1] - 85 * u * math.sin(ang + math.pi) - 12 * u)
+        p.stroke(curve(fS, ((fS[0] + fend[0]) / 2 - 12 * u, (fS[1] + fend[1]) / 2), fend), 5.0 * u, mix(char["jacket"], INK, 0.7))
+        p.dot(fend[0], fend[1], 5.4 * u)
     elif pose == "wave":
         arm_end = (S[0] + 38 * u, S[1] - 46 * u)
     else:

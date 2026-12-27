@@ -311,26 +311,38 @@ def simulate(s, draw=True):
                 if len(hands) == 2:
                     ax, ay = (L[0] + R[0]) / 2, (L[1] + R[1]) / 2
                 else: ax, ay = joints["hand_right" if "R" in hands else "hand_left"]
-                paste(im, thing, ax - thing.width * grip[0], ay - thing.height * grip[1])
+                gx = 0.22 if (view == "side" and len(hands) == 2) else grip[0]
+                paste(im, thing, ax - thing.width * gx, ay - thing.height * grip[1])
                 hd = ImageDraw.Draw(im)
                 for k in hands:  # fingers go on top of the object
-                    hx, hy = joints["hand_left" if k == "L" else "hand_right"]; r = 13 * sc
+                    hx, hy = joints["hand_left" if k == "L" else "hand_right"]; r = 15 * sc
                     hd.ellipse((hx - r, hy - r, hx + r, hy + r), fill=INK)
-            if view == "side" and facing < 0:
-                im = im.transpose(Image.FLIP_LEFT_RIGHT)
-                joints = {k: (im.width - v[0], v[1]) for k, v in joints.items()}
-            left, top = x - 300 * sc, y - 975 * sc
-            if action == "swim":
-                bob_y = math.sin(t * 5) * 6
-                left, top = x - im.width * .5, y - im.height * .64 + bob_y
+            if action in ("fly", "swim"):
+                bbox = im.getbbox()
+                if bbox: im = im.crop(bbox)
+                im = im.rotate(-82 if action == "fly" else -88, expand=True)
+                if facing < 0: im = im.transpose(Image.FLIP_LEFT_RIGHT)
+                joints = {}
+                if action == "fly":
+                    left = max(0, min(W - im.width, x - im.width / 2))
+                    top = max(0, min(H - im.height, y - im.height / 2))
+                else:
+                    bob_y = math.sin(t * 5) * 6
+                    left = max(0, min(W - im.width, x - im.width / 2))
+                    top = max(0, min(H - im.height, y - im.height * 0.56 + bob_y))
+            else:
+                if view == "side" and facing < 0:
+                    im = im.transpose(Image.FLIP_LEFT_RIGHT)
+                    joints = {k: (im.width - v[0], v[1]) for k, v in joints.items()}
+                left, top = x - 300 * sc, y - 975 * sc
             layer = paste(img, im, left, top)
             if action == "swim":  # translucent front wave band so swimmer looks submerged in water
                 wl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
                 wd = ImageDraw.Draw(wl)
-                wy = y - 10 + math.sin(t * 4) * 5
-                pts = [(xx, wy + 8 * math.sin(xx / 45 + t * 3)) for xx in range(0, W + 11, 10)]
-                wd.polygon(pts + [(W, H), (0, H)], fill=(47, 134, 196, 145))
-                wd.line(pts, fill=(232, 248, 255, 220), width=4)
+                wy = y - 6 + math.sin(t * 4) * 5
+                pts = [(xx, wy + 7 * math.sin(xx / 45 + t * 3)) for xx in range(0, W + 11, 10)]
+                wd.polygon(pts + [(W, H), (0, H)], fill=(47, 134, 196, 150))
+                wd.line(pts, fill=(232, 248, 255, 225), width=4)
                 img.alpha_composite(wl)
             # collision mask: drop the soft ground shadow (low alpha)
             mask = layer.getchannel("A").point(lambda a: 255 if a > 128 else 0)
