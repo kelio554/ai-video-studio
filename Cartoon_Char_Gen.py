@@ -857,9 +857,13 @@ def render_character(
                 elbow = ((S[0] + end[0]) / 2 + side * 22 * u, (S[1] + end[1]) / 2 + 14 * u)
                 arms[i] = ([S, elbow, end], True)
         if joints is not None:
-            for key, (pts, _) in zip(("hand_left", "hand_right"), arms):
-                x, y = cp.P(*pts[2])
-                joints[key] = (x / ss, y / ss + jump_y * scale)
+            for side_name, (pts, _) in zip(("left", "right"), arms):
+                for jname, pt in ((f"shoulder_{side_name}", pts[0]), (f"elbow_{side_name}", pts[1]), (f"hand_{side_name}", pts[2])):
+                    x, y = cp.P(*pt)
+                    joints[jname] = (x / ss, y / ss + jump_y * scale)
+            for jname, pt in (("head", (300, (crown + chin) / 2)), ("torso", (tcx, tcy))):
+                x, y = cp.P(*pt)
+                joints[jname] = (x / ss, y / ss + jump_y * scale)
 
         def draw_arm(pts):
             cp.stroke(curve(pts[0], pts[1], pts[2]), 5.2 * u, arm_col)

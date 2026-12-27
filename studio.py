@@ -34,48 +34,95 @@ def draw_asset(name, t=0.0):
             if kind == "polygon": d.polygon([tuple(p) for p in xy], fill=color, outline=INK)
             else: getattr(d, kind)(xy, fill=color, **o)
     elif name == "candy":
-        d.polygon([(0, 8), (30, 25), (0, 42)], fill="#ff8fb1", outline=INK)
-        d.polygon([(89, 8), (60, 25), (89, 42)], fill="#ff8fb1", outline=INK)
-        d.ellipse((20, 5, 70, 45), fill="#ff4f7b", **o)
+        d.polygon([(0, 8), (32, 25), (0, 42)], fill="#ff8fb1", outline=INK, width=4)
+        d.polygon([(89, 8), (58, 25), (89, 42)], fill="#ff8fb1", outline=INK, width=4)
+        d.line((4, 18, 24, 25), fill="#ffc1d6", width=2)
+        d.line((85, 18, 66, 25), fill="#ffc1d6", width=2)
+        d.ellipse((19, 4, 71, 46), fill="#ff4f7b", **o)
+        d.arc((27, 10, 63, 40), 200, 340, fill="#ff9fb8", width=4)
+        d.ellipse((30, 11, 42, 19), fill="#ffe4ec")
     elif name == "icecream":
-        d.polygon([(12, 50), (48, 50), (30, 108)], fill="#df9e52", outline=INK)
-        d.ellipse((5, 4, 55, 62), fill="#f7c6d9", **o)
+        d.polygon([(11, 50), (49, 50), (30, 108)], fill="#df9e52", outline=INK, width=4)
+        for yy in range(60, 100, 10):
+            dx = max(2, int((108 - yy) * 0.28))
+            d.line((30 - dx, yy, 30 + dx, yy + 6), fill="#b97834", width=2)
+            d.line((30 + dx, yy, 30 - dx, yy + 6), fill="#b97834", width=2)
+        d.ellipse((4, 8, 56, 60), fill="#f5b7cf", **o)
+        d.ellipse((12, 10, 48, 34), fill="#fbd8e6")
+        d.ellipse((23, 2, 37, 16), fill="#e63e5d", outline=INK, width=3)
     elif name == "phone":
         d.rounded_rectangle((0, 0, 49, 89), 10, fill="#2b2d3a", **o)
-        d.rectangle((8, 12, 41, 72), fill="#7fd8ff"); d.ellipse((21, 76, 29, 84), fill="white")
+        d.rounded_rectangle((7, 11, 42, 72), 4, fill="#63c7f7", outline=INK, width=2)
+        d.polygon([(9, 13), (28, 13), (9, 46)], fill="#a9e7ff")
+        d.rounded_rectangle((12, 20, 22, 30), 2, fill="#ff8fb1")
+        d.rounded_rectangle((26, 20, 36, 30), 2, fill="#ffd84d")
+        d.rounded_rectangle((12, 34, 36, 42), 2, fill="#ffffff")
+        d.line((19, 79, 31, 79), fill="#eef2f7", width=3)
     elif name == "shirt":
-        d.polygon([(40, 5), (60, 22), (90, 22), (110, 5), (148, 35), (125, 62), (112, 52), (112, 126),
-                   (38, 126), (38, 52), (25, 62), (2, 35)], fill="#4f8fe8", outline=INK)
+        pts = [(40, 5), (60, 22), (90, 22), (110, 5), (148, 35), (125, 62), (112, 52), (112, 126),
+               (38, 126), (38, 52), (25, 62), (2, 35)]
+        d.polygon(pts, fill="#4f8fe8", outline=INK, width=5)
+        d.polygon([(92, 22), (110, 5), (148, 35), (125, 62), (112, 52), (112, 126), (92, 126)], fill="#3a72c4")
+        d.polygon(pts, outline=INK, width=5)
+        d.arc((56, 8, 94, 32), 0, 180, fill="#22457a", width=4)
+        d.line((40, 116, 110, 116), fill="#7cb1f7", width=3)
     elif name == "ball":
-        d.ellipse((0, 0, 89, 89), fill="#ef4d42", **o); d.ellipse((18, 14, 36, 30), fill="#ffd0cc")
+        d.ellipse((0, 0, 89, 89), fill="#ef4d42", **o)
+        d.pieslice((0, 0, 89, 89), 40, 160, fill="#c9362e", outline=INK, width=3)
+        d.arc((8, 8, 82, 82), 140, 310, fill="#ffd966", width=5)
+        d.ellipse((16, 13, 35, 29), fill="#ffd7d2")
     elif name == "box":
-        d.rectangle((0, 0, 129, 109), fill="#c99457", **o); d.rectangle((54, 3, 76, 106), fill="#e8c789")
+        d.rectangle((0, 0, 129, 109), fill="#c99457", **o)
+        d.rectangle((92, 3, 127, 107), fill="#ad7a43")
+        d.rectangle((0, 0, 129, 26), fill="#dca96d", outline=INK, width=4)
+        d.rectangle((54, 2, 76, 107), fill="#f0d295", outline=INK, width=2)
     elif name == "rock":
-        d.polygon([(2, 88), (20, 30), (60, 3), (112, 18), (138, 88)], fill="#8b909c", outline=INK)
+        pts = [(2, 88), (20, 30), (60, 3), (112, 18), (138, 88)]
+        d.polygon(pts, fill="#8b909c", outline=INK, width=5)
+        d.polygon([(60, 3), (112, 18), (138, 88), (74, 88)], fill="#6c7280")
+        d.polygon(pts, outline=INK, width=5)
+        d.polygon([(26, 34), (58, 12), (66, 26), (38, 42)], fill="#aeb4c0")
     elif name == "tree":
         d.rectangle((108, 210, 152, 418), fill="#8a5a34", **o)
-        for box in ((10, 90, 160, 250), (100, 90, 250, 250), (50, 5, 210, 180)):
-            d.ellipse(box, fill="#3e9b5f", **o)
+        d.rectangle((132, 212, 150, 416), fill="#6b4425")
+        d.line((120, 240, 120, 360), fill="#52331b", width=3)
+        for box, col in (((10, 90, 160, 250), "#2e7e4b"), ((100, 90, 250, 250), "#2e7e4b"),
+                         ((50, 5, 210, 180), "#3e9b5f"), ((65, 20, 160, 110), "#63c17c")):
+            d.ellipse(box, fill=col, **({} if col == "#63c17c" else o))
     elif name == "building":
         d.rectangle((0, 0, 259, 559), fill="#d9a38f", **o)
-        for y in range(30, 500, 80):
-            for x in (30, 108, 186): d.rectangle((x, y, x + 44, y + 50), fill="#bfe8ff", **o)
+        d.rectangle((210, 3, 257, 557), fill="#be8470")
+        d.rectangle((0, 0, 259, 24), fill="#b97b68", outline=INK, width=4)
+        for y in range(44, 470, 80):
+            for x in (28, 106, 184):
+                d.rectangle((x, y, x + 46, y + 52), fill="#9bd8fa", outline=INK, width=4)
+                d.polygon([(x + 4, y + 4), (x + 26, y + 4), (x + 4, y + 32)], fill="#dff4ff")
+        d.rounded_rectangle((96, 488, 164, 558), 8, fill="#6e4b3a", outline=INK, width=4)
+        d.ellipse((146, 520, 154, 528), fill="#ffd84d")
     elif name == "water":
-        for k, color in enumerate(("#7cc7f2", "#4aa8e0", "#2f86c4")):
+        for k, (color, foam) in enumerate((("#7cc7f2", "#e8f8ff"), ("#4aa8e0", "#c4ecff"), ("#2f86c4", "#98d8f7"))):
             top = 25 + k * 45
             pts = [(x, top + 14 * math.sin(x / 55 + t * (2 + k) + k)) for x in range(0, 731, 10)]
             d.polygon(pts + [(730, 240), (0, 240)], fill=color)
+            d.line(pts, fill=foam, width=5 if k == 0 else 3)
     elif name == "sun":
-        d.ellipse((20, 20, 160, 160), fill="#ffd84d", **o)
+        d.ellipse((4, 4, 176, 176), fill=(255, 224, 102, 110))
+        d.ellipse((24, 24, 156, 156), fill="#ffd84d", **o)
+        d.arc((40, 38, 128, 126), 190, 300, fill="#fff2b2", width=7)
     elif name == "solar_system":
         c = 300
+        d.ellipse((c - 52, c - 52, c + 52, c + 52), fill=(255, 216, 77, 80))
         d.ellipse((c - 36, c - 36, c + 36, c + 36), fill="#ffd84d", **o)
         for i, (color, r) in enumerate(zip(("#b9b1a8", "#e8b86d", "#4f8fe8", "#d9603b", "#d8a978", "#e3cf8e", "#8fd6dc", "#4966c9"),
                                            (7, 11, 12, 9, 24, 20, 15, 15))):
             R = 58 + i * 31; a = t * 2 / (1 + i * .6) + i * 2.1
-            d.ellipse((c - R, c - R, c + R, c + R), outline=(255, 255, 255, 70))
+            d.ellipse((c - R, c - R, c + R, c + R), outline=(255, 255, 255, 80))
             x, y = c + R * math.cos(a), c + R * math.sin(a)
+            if i == 5:  # Saturn ring
+                d.arc((x - r * 1.9, y - r * 0.65, x + r * 1.9, y + r * 0.65), 180, 360, fill="#f2e2b3", width=4)
             d.ellipse((x - r, y - r, x + r, y + r), fill=color, outline=INK, width=2)
+            if i == 5:
+                d.arc((x - r * 1.9, y - r * 0.65, x + r * 1.9, y + r * 0.65), 0, 180, fill="#f2e2b3", width=4)
     return im
 
 def load_custom(name):
@@ -151,7 +198,15 @@ def simulate(s, draw=True):
         t = i / fps
         img = Image.new("RGBA", (W, H), theme[0]); d = ImageDraw.Draw(img)
         d.rectangle((0, ground, W, H), fill=theme[1]); d.line((0, ground, W, ground), fill=INK, width=5)
-        solids, boxes, held = {}, [], []
+        solids, held = {}, []
+        boxes = []
+        for o in s.get("objects", []):
+            name, st, sc = o["type"], state[o["id"]], o.get("scale", 1)
+            w, h, _, _, _, solid = info(name)
+            w, h = w * sc, h * sc
+            is_static = o.get("static", name in ("tree", "building", "water", "solar_system", "sun"))
+            if is_static and o.get("solid", solid):
+                boxes.append((st["x"] - w / 2, st["y"] - h, st["x"] + w / 2, st["y"]))
         # objects (physics in 4 substeps)
         for o in s.get("objects", []):
             name, st, sc = o["type"], state[o["id"]], o.get("scale", 1)
@@ -215,7 +270,9 @@ def simulate(s, draw=True):
             left, top = x - 300 * sc, y - 975 * sc
             if action == "swim":  # drop the ground shadow, then lay the whole body flat without cropping
                 im.putalpha(im.getchannel("A").point(lambda v: 0 if v < 80 else v))
-                im = im.crop(im.getbbox()).rotate(-75, expand=True)
+                bbox = im.getbbox()
+                if bbox: im = im.crop(bbox)
+                im = im.rotate(-75, expand=True)
                 left, top = x - im.width / 2, y - im.height * .7 + math.sin(t * 5) * 8
             layer = paste(img, im, left, top)
             # collision mask: drop the soft ground shadow (low alpha)
@@ -283,38 +340,132 @@ def drive(direction):
     pair = [LIB, remote] if direction == "push" else [remote, LIB]
     sys.exit(subprocess.call(["rclone", "copy", *pair]))
 
+def _hex_rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
 def palette(video, n=5):
-    """dominant colors of a reference video"""
+    """dominant colors of a reference video + suggested studio theme"""
     raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", video, "-vf", "fps=1,scale=64:64", "-frames:v", "60",
                           "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
     q = Image.frombytes("RGB", (64, len(raw) // 192), raw).quantize(n)
     pal = q.getpalette()
-    return ["#%02x%02x%02x" % tuple(pal[i * 3:i * 3 + 3]) for _, i in sorted(q.getcolors(), reverse=True)]
+    colors = ["#%02x%02x%02x" % tuple(pal[i * 3:i * 3 + 3]) for _, i in sorted(q.getcolors(), reverse=True)]
+    dom = _hex_rgb(colors[0])
+    dist = lambda a, b: sum((x - y) ** 2 for x, y in zip(a, b))
+    best = min(THEMES, key=lambda k: dist(dom, _hex_rgb(THEMES[k][0])))
+    return {"colors": colors, "suggested_theme": best, "suggested_sky_ground": list(THEMES[best])}
 
-PAGE = """<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>AI Video Studio</title><style>body{font-family:sans-serif;margin:12px;background:#17151f;color:#eee}
-textarea{width:100%;height:40vh;box-sizing:border-box}button{font-size:18px;padding:10px 18px;margin:4px}
-video{max-width:100%;max-height:70vh}pre{white-space:pre-wrap}</style><h3>AI Video Studio</h3>
-<textarea id=s>__SCENE__</textarea><button onclick="go('check')">ตรวจ</button><button onclick="go('render')">สร้างวิดีโอ</button>
-<pre id=o></pre><video id=v controls loop playsinline></video>
-<script>async function go(a){o.textContent='กำลังทำงาน...';try{const r=await(await fetch('/'+a,{method:'POST',
-headers:{'Content-Type':'application/json'},body:s.value})).json();o.textContent=JSON.stringify(r,null,1);
-if(r.video)v.src='/video?'+Date.now()}catch(e){o.textContent=e}}</script>"""
+PAGE = """<!doctype html><html lang=th><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>AI Video Studio</title><style>
+:root{--bg:#12111a;--card:#1c1a27;--line:#322e46;--ink:#f2f0f7;--muted:#a49cb8;--acc:#7c6ef6;--ok:#34c77b;--err:#f25c66}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:var(--bg);color:var(--ink);padding-bottom:92px}
+header{position:sticky;top:0;z-index:5;background:#12111aee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;justify-content:space-between}
+h1{font-size:17px;margin:0;letter-spacing:-.2px}.badge{font-size:12px;padding:4px 9px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.tabs{display:flex;gap:8px;padding:12px 14px 0}.tab{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:14px;font-weight:600}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+main{padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.card h2{font-size:13px;margin:0 0 10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+select,input,textarea{background:#12111a;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:14px;width:100%}
+textarea{height:42vh;font-family:ui-monospace,monospace;font-size:12.5px;line-height:1.45}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px;background:#151320;border:1px solid var(--line);border-radius:10px;margin-top:8px}
+.row b{font-size:13px;margin-right:auto}.sm{padding:6px 10px;font-size:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#12111af0;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px}
+.btn{flex:1;padding:13px;border-radius:12px;border:0;font-size:15px;font-weight:700;color:#fff;background:#2f2b42}
+.btn.primary{background:var(--acc)}.btn:active{transform:scale(.98)}
+video{width:100%;max-height:62vh;border-radius:12px;background:#000;display:none}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:12px;background:#12111a;padding:10px;border-radius:10px;border:1px solid var(--line)}
+.ok{color:var(--ok)}.err{color:var(--err)}.hide{display:none!important}
+</style>
+<header><h1>AI Video Studio</h1><span id=st class=badge>พร้อมใช้งาน</span></header>
+<div class=tabs><button class="tab on" id=tV onclick="tab('v')">ตัวช่วยจัดฉาก</button><button class=tab id=tJ onclick="tab('j')">JSON ดิบ</button></div>
+<main>
+<section id=pV class="card">
+  <h2>ตั้งค่าฉาก</h2>
+  <div class=grid>
+    <label>ธีมสี<select id=fTheme onchange="syncFromUI()"></select></label>
+    <label>อากาศ<select id=fWeather onchange="syncFromUI()"></select></label>
+    <label>แรงลม<input id=fWind type=number step=0.5 value=0 onchange="syncFromUI()"></label>
+    <label>ฟิสิกส์<select id=fPhys onchange="syncFromUI()"><option value=1>เปิด (-9.81/1800)</option><option value=0>ปิด</option></select></label>
+    <label>ความยาว (วิ)<input id=fDur type=number min=1 max=60 value=3 onchange="syncFromUI()"></label>
+    <label>FPS<input id=fFps type=number min=6 max=30 value=12 onchange="syncFromUI()"></label>
+  </div>
+</section>
+<section id=pC class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">ตัวละคร</h2><button class=sm onclick="addChar()">+ เพิ่ม</button></div>
+  <div id=charList></div>
+</section>
+<section id=pO class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">วัตถุ</h2><button class=sm onclick="addObj()">+ เพิ่ม</button></div>
+  <div id=objList></div>
+</section>
+<section id=pJ class="card hide"><h2>Scene JSON</h2><textarea id=s></textarea></section>
+<section class=card><h2>ผลลัพธ์ / Error</h2><pre id=o>กด "ตรวจ" หรือ "สร้างวิดีโอ"</pre><video id=v controls loop playsinline></video></section>
+</main>
+<div class=bar><button class=btn onclick="go('check')">ตรวจ</button><button class="btn primary" onclick="go('render')">สร้างวิดีโอ</button></div>
+<script>
+let meta={objects:[],characters:[],actions:[],expr:[],weather:[],themes:[]},scene=__SCENE__;
+s.value=JSON.stringify(scene,null,2);
+const opt=(el,arr,val)=>{el.innerHTML=arr.map(x=>`<option value="${x}"${x===val?' selected':''}>${x}</option>`).join('')};
+function tab(m){const j=m==='j';pJ.classList.toggle('hide',!j);[pV,pC,pO].forEach(x=>x.classList.toggle('hide',j));tV.classList.toggle('on',!j);tJ.classList.toggle('on',j);if(!j){try{scene=JSON.parse(s.value);renderUI()}catch(e){o.textContent='JSON Error: '+e}}}
+function syncFromUI(){scene.theme=fTheme.value;scene.weather={type:fWeather.value,wind:parseFloat(fWind.value)||0};scene.physics=fPhys.value==='1';scene.duration=Math.max(0.5,Math.min(60,parseFloat(fDur.value)||3));scene.fps=Math.max(6,Math.min(30,parseInt(fFps.value)||12));s.value=JSON.stringify(scene,null,2)}
+function renderUI(){
+  opt(fTheme,meta.themes,scene.theme||'day');opt(fWeather,meta.weather,(scene.weather&&scene.weather.type)||'none');
+  fWind.value=(scene.weather&&scene.weather.wind)||0;fPhys.value=scene.physics===false?'0':'1';fDur.value=scene.duration||3;fFps.value=scene.fps||12;
+  charList.innerHTML=(scene.characters||[]).map((c,i)=>`<div class=row><b>${c.id} (${c.char||'kid'})</b>
+    <select class=sm onchange="scene.characters[${i}].action=this.value;saveJSON()">${meta.actions.map(a=>`<option${a===(c.action||'stand')?' selected':''}>${a}</option>`).join('')}</select>
+    <select class=sm onchange="scene.characters[${i}].hold=this.value||undefined;saveJSON()"><option value="">ไม่ถือ</option>${meta.objects.map(a=>`<option${a===c.hold?' selected':''}>${a}</option>`).join('')}</select>
+    <input class=sm style="width:68px" type=number value="${c.x??360}" onchange="scene.characters[${i}].x=+this.value;saveJSON()" title="x">
+    <button class=sm onclick="scene.characters.splice(${i},1);saveJSON();renderUI()">ลบ</button></div>`).join('')||'<div style="font-size:12px;color:var(--muted);margin-top:6px">ยังไม่มีตัวละคร</div>';
+  objList.innerHTML=(scene.objects||[]).map((x,i)=>`<div class=row><b>${x.id} (${x.type})</b>
+    <input class=sm style="width:68px" type=number value="${x.x??360}" onchange="scene.objects[${i}].x=+this.value;saveJSON()" title="x">
+    <input class=sm style="width:68px" type=number value="${x.y??300}" onchange="scene.objects[${i}].y=+this.value;saveJSON()" title="y">
+    <button class=sm onclick="scene.objects.splice(${i},1);saveJSON();renderUI()">ลบ</button></div>`).join('')||'<div style="font-size:12px;color:var(--muted);margin-top:6px">ยังไม่มีวัตถุ</div>';
+}
+function saveJSON(){s.value=JSON.stringify(scene,null,2)}
+function addChar(){const n=(scene.characters=scene.characters||[]).length+1;scene.characters.push({id:'c'+n,char:meta.characters[0]||'kid',x:180+n*120,action:'stand'});saveJSON();renderUI()}
+function addObj(){const t=prompt('เลือกวัตถุ: '+meta.objects.join(', '),'ball');if(!t)return;const n=(scene.objects=scene.objects||[]).length+1;scene.objects.push({id:'o'+n,type:t.trim(),x:360,y:250});saveJSON();renderUI()}
+async function go(a){
+  st.textContent=a==='render'?'กำลังเรนเดอร์...':'กำลังตรวจ...';st.className='badge';o.textContent='กำลังทำงาน...';
+  try{const r=await(await fetch('/'+a,{method:'POST',headers:{'Content-Type':'application/json'},body:s.value})).json();
+    o.textContent=JSON.stringify(r,null,2);st.textContent=r.ok?'ผ่าน':'พบปัญหา';st.className='badge '+(r.ok?'ok':'err');
+    if(r.video){v.style.display='block';v.src='/video?'+Date.now()}}catch(e){o.textContent=String(e);st.textContent='ผิดพลาด';st.className='badge err'}
+}
+fetch('/assets').then(r=>r.json()).then(m=>{meta=m;renderUI()});
+</script></html>"""
 
 def serve(port):
     from http.server import BaseHTTPRequestHandler, HTTPServer
     target = os.path.join(OUT, "preview.mp4")
     class Hd(BaseHTTPRequestHandler):
-        def reply(self, body, kind="application/json", code=200):
+        def reply(self, body, kind="application/json", code=200, extra=None):
             self.send_response(code); self.send_header("Content-Type", kind)
-            self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+            self.send_header("Content-Length", str(len(body)))
+            for k, val in (extra or {}).items(): self.send_header(k, val)
+            self.end_headers(); self.wfile.write(body)
         def local(self): return self.headers.get("Host", "").split(":")[0] in ("127.0.0.1", "localhost")
         def do_GET(self):
             if not self.local(): return self.reply(b"", code=403)
+            if self.path.startswith("/assets"):
+                custom = [f[:-5] for f in os.listdir(LIB)] if os.path.isdir(LIB) else []
+                data = {"objects": list(ASSETS) + custom, "characters": list(cg.CHARACTERS), "actions": list(ACTIONS),
+                        "expr": list(cg.FACE), "weather": WEATHER, "themes": list(THEMES)}
+                return self.reply(json.dumps(data, ensure_ascii=False).encode())
             if self.path.startswith("/video") and os.path.exists(target):
-                with open(target, "rb") as f: return self.reply(f.read(), "video/mp4")
+                with open(target, "rb") as f: data = f.read()
+                rng = self.headers.get("Range")
+                if rng and rng.startswith("bytes="):
+                    a, _, b = rng[6:].partition("-")
+                    start = int(a) if a else 0; end = int(b) if b else len(data) - 1
+                    end = min(end, len(data) - 1)
+                    return self.reply(data[start:end + 1], "video/mp4", 206,
+                                      {"Content-Range": f"bytes {start}-{end}/{len(data)}", "Accept-Ranges": "bytes"})
+                return self.reply(data, "video/mp4", 200, {"Accept-Ranges": "bytes"})
             with open(os.path.join(ROOT, "example.json"), encoding="utf-8") as f: scene = f.read()
-            self.reply(PAGE.replace("__SCENE__", scene.replace("<", "&lt;")).encode(), "text/html; charset=utf-8")
+            self.reply(PAGE.replace("__SCENE__", scene.replace("<", "\\u003c")).encode(), "text/html; charset=utf-8")
         def do_POST(self):
             if not self.local() or self.headers.get("Content-Type") != "application/json": return self.reply(b"", code=403)
             try:

@@ -1,0 +1,80 @@
+---
+name: ai-video-studio
+description: สร้างวิดีโอการ์ตูน 2D ด้วย AI Video Studio บน Android Termux (JSON scene -> check -> render MP4) พร้อมระบบกันทะลุข้อต่อ ฟิสิกส์ อากาศ ถือของอัตโนมัติ แนะนำโทนสี และซิงก์ Google Drive
+---
+
+# AI Video Studio Skill
+
+คู่มือสำหรับ AI ในการเขียนฉาก JSON ตรวจข้อผิดพลาด และเรนเดอร์วิดีโอ MP4 คุณภาพด้วย `studio.py` + `Cartoon_Char_Gen.py` บน Termux
+
+## คำสั่งหลัก (CLI)
+
+```bash
+cd ~/ai-video-studio
+python3 studio.py assets                          # ดูรายชื่อวัตถุ ตัวละคร ท่า สีหน้า อากาศ ธีม
+python3 studio.py check scene.json                # ตรวจ JSON และการชน/ทะลุข้อต่อก่อนเรนเดอร์
+python3 studio.py render scene.json --out out/v.mp4  # ตรวจ + เรนเดอร์เป็น MP4 (ffmpeg)
+python3 studio.py save my_prop.json               # บันทึกวัตถุใหม่ลง library/
+python3 studio.py palette ref.mp4                 # แนะนำโทนสี + ธีมจากวิดีโอตัวอย่าง
+python3 studio.py drive pull                      # ดึงคลังวัตถุจาก Google Drive (ผ่าน rclone)
+python3 studio.py drive push                      # ส่งคลังวัตถุขึ้น Google Drive (ผ่าน rclone)
+python3 studio.py serve --port 8765               # เปิด UI มือถือและตัวดูวิดีโอที่ 127.0.0.1:8765
+```
+
+## โครงสร้างไฟล์ฉาก JSON
+
+```json
+{
+  "size": [720, 1280],
+  "fps": 12,
+  "duration": 3,
+  "theme": "day",
+  "physics": true,
+  "gravity": 1800,
+  "tolerance": 60,
+  "weather": { "type": "rain", "wind": 0 },
+  "allow": [["kid", "ball"]],
+  "characters": [
+    {
+      "id": "kid",
+      "char": "kid",
+      "x": 170,
+      "to_x": 230,
+      "action": "walk",
+      "expr": "smile",
+      "scale": 0.55,
+      "hold": "phone"
+    }
+  ],
+  "objects": [
+    { "id": "sun", "type": "sun", "x": 600, "y": 230 },
+    { "id": "ball", "type": "ball", "x": 340, "y": 250, "bounce": 0.35 }
+  ]
+}
+```
+
+### ค่าที่รองรับ
+- **ธีมสี (`theme`)**: `day`, `sunset`, `night`, `candy`, `space`, `storm`
+- **อากาศ (`weather.type`)**: `none`, `rain`, `storm`, `wind`, `snow` (`wind` บวก/ลบดันวัตถุที่เคลื่อนที่ได้)
+- **ตัวละคร (`char`)**: `scholar`, `gentleman`, `engineer`, `soldier`, `lady`, `explorer`, `townsfolk`, `kid`
+- **ท่าทาง (`action`)**: `stand`, `walk`, `run`, `march`, `wave`, `point`, `sit`, `jump`, `fall`, `fly`, `swim`
+- **สีหน้า (`expr`)**: `neutral`, `stern`, `grin`, `laugh`, `whistle`, `nervous`, `shock`, `relief`, `relief_open`, `dazed`, `pained`, `smile`, `smile_closed`, `lick`
+- **วัตถุพื้นฐาน (`type` / `hold`)**: `candy`, `icecream`, `phone`, `shirt`, `ball`, `box`, `rock`, `tree`, `building`, `water`, `solar_system`, `sun` (และวัตถุที่บันทึกเพิ่มใน `library/`)
+
+## กฎการออกแบบและคุณภาพ
+
+1. **ต้องรัน `check` ก่อน `render` เสมอ**
+   - หากได้ `{"ok": false, "errors": [...]}` ให้ดู `frame`, `time`, `a`, `b`, `joint` (เช่น `hand_left`, `hand_right`, `shoulder_left`, `elbow_right`, `head`, `torso`)
+   - แก้ด้วยการขยับ `x` / `to_x` / `y`, ปรับ `scale`, หรือใส่คู่ที่ตั้งใจให้แตะกันใน `allow`
+2. **ฟิสิกส์เปิดเป็นค่าเริ่มต้น**
+   - `physics: true`, `gravity: 1800`
+   - วัตถุพื้นฐานอย่าง `tree`, `building`, `water`, `solar_system`, `sun` เป็น static โดยอัตโนมัติ (ตั้ง `"static": true` สำหรับวัตถุที่ต้องการให้อยู่นิ่ง)
+3. **ถือของอัตโนมัติ (Auto-Grasp)**
+   - ใส่แค่ `"hold": "ชื่อวัตถุ"` ระบบจะเลือกจับ 1 หรือ 2 มือตามสเปกวัตถุ และวาดนิ้วทับด้านหน้า
+   - ห้ามใส่ `hold` ขณะทำท่า `swim`, `sit`, `fall` และห้ามถือวัตถุที่ `hands == 0` (`tree`, `building`, `water`, `solar_system`, `sun`)
+4. **คงสไตล์เดิม**
+   - หัวทรงถั่ว เส้นสีพลัม (`#211630`) คมชัด สีตัดกันสดใส
+   - ถ้ามีวิดีโออ้างอิงใน Google Drive (`ตัวอย่างวีดีโอ`) ให้รัน `python3 studio.py palette <video.mp4>` เพื่อดึงโทนสีและธีมที่ใกล้เคียงก่อนออกแบบฉาก
+   - ความกว้าง/สูงของวิดีโอต้องเป็นเลขคู่เพื่อให้ `ffmpeg` เข้ารหัส `yuv420p` ได้
+5. **ทดสอบสั้นก่อนเรนเดอร์ยาว**
+   - เริ่มด้วย `duration: 3`, `fps: 12` เพื่อเช็กจังหวะและการชน แล้วค่อยเพิ่มความยาว
