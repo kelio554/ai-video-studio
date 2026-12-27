@@ -1,0 +1,8 @@
+{"size": [720, 1280], "fps": 12, "duration": 3, "theme": "day",
+ "weather": {"type": "rain", "wind": 0},
+ "characters": [
+  {"id": "kid", "char": "kid", "x": 170, "to_x": 230, "action": "walk", "hold": "phone"},
+  {"id": "lady", "char": "lady", "x": 530, "action": "stand", "hold": "box"}],
+ "objects": [
+  {"id": "sun", "type": "sun", "x": 600, "y": 230},
+  {"id": "ball", "type": "ball", "x": 340, "y": 250}]}
