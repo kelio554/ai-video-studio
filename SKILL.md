@@ -7,6 +7,40 @@ description: สร้างวิดีโอการ์ตูน 2D ด้ว
 
 คู่มือสำหรับ AI ในการเขียนฉาก JSON ตรวจข้อผิดพลาด และเรนเดอร์วิดีโอ MP4 คุณภาพด้วย `studio.py` + `Cartoon_Char_Gen.py` บน Termux
 
+## เริ่มใช้งาน (โหลดสคริปต์จาก GitHub)
+
+```bash
+pkg install -y git python ffmpeg python-pillow   # Termux
+git clone https://github.com/kelio554/ai-video-studio ~/ai-video-studio
+cd ~/ai-video-studio && git pull                 # มีอยู่แล้วให้ pull
+python3 studio.py render example.json --out out/test.mp4
+```
+อ่าน `README.md` และไฟล์นี้ก่อนทำงาน พัฒนาต่อจากของเดิม ห้ามเขียนใหม่ทั้งหมด
+
+## ลำดับการทำวิดีโอ
+1. แตกเรื่องเป็นฉากสั้น ๆ ฉากละ 1 ไฟล์ JSON (2D หรือ `"mode": "3d"`)
+2. เลือกธีมสี (ตารางด้านล่าง)
+3. `check` จนไม่มี error แล้ว `render`
+4. แตกเฟรมรวมเป็นภาพเดียวแล้วเปิดดูก่อนบอกว่าเสร็จ: `ffmpeg -i out/v.mp4 -vf "fps=1,scale=360:-1,tile=3x2" -frames:v 1 out/check.png`
+
+## โทนสี (`theme`: ท้องฟ้า / พื้น)
+| theme | ฟ้า | พื้น | ใช้กับ |
+|---|---|---|---|
+| day | #aee2ff | #8ccf6a | กลางวัน สดใส |
+| sunset | #ffb482 | #9a6a5a | เย็น ย้อนอดีต |
+| night | #1f2650 | #2f4a45 | กลางคืน |
+| candy | #ffd6ec | #b8e8c8 | น่ารัก |
+| space | #0d0b24 | #2a2448 | อวกาศ |
+| storm | #6b7488 | #4d6150 | พายุ ตึงเครียด |
+
+## โมเดล 3D ใน Google Drive
+- ที่อยู่: `VideoStudio_Hub/3D_Models` (ไฟล์ `.glb`; ชุดของใช้/ตัวละครอยู่ใน `Everyday_And_Humans_GLB`)
+- **ตอนนี้ตัวเรนเดอร์ยังโหลด `.glb` ไม่ได้** ห้ามใส่ในฉาก ให้ใช้ box / sprite / preset ไปก่อน
+
+## สไตล์ตามวิดีโอตัวอย่าง
+- ที่อยู่: โฟลเดอร์ `ตัวอย่างวีดีโอ` ใน Google Drive
+- **ยังไม่ได้วิเคราะห์ภาพ** ให้ดาวน์โหลดวิดีโอมาแตกเฟรมดู และรัน `python3 studio.py palette <video.mp4>` ก่อนเลียนแบบ ห้ามเดาสไตล์จากชื่อไฟล์
+
 ## คำสั่งหลัก (CLI)
 
 ```bash
