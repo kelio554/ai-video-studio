@@ -174,10 +174,10 @@ def validate(s):
 
 # ---------- simulation + drawing ----------
 @lru_cache(maxsize=256)
-def char_image(char, pose, expr, phase, scale, hands, view="front", part=None):
+def char_image(char, pose, expr, phase, scale, hands, view="front", part=None, blink=False):
     joints = {}
     im = cg.render_character(char, pose=pose, expr=expr, prop="none", view=view, phase=phase, scale=scale,
-                             hands=dict(hands) or None, joints=joints, part=part)
+                             hands=dict(hands) or None, joints=joints, part=part, blink=blink)
     return im, joints
 
 def lay_flat(body, head, pivot, angle, tilt, lift):
@@ -312,8 +312,10 @@ def simulate(s, draw=True):
             has_move_x = action in ("walk", "run", "fly", "swim") and "to_x" in c and c["to_x"] != c.get("x", W / 2)
             view = "side" if (has_move_x or action in ("fly", "swim")) else c.get("view", "front")
             facing = (1 if c["to_x"] >= c.get("x", W / 2) else -1) if has_move_x else c.get("facing", 1)
+            idle = action == "stand" and c.get("idle", True)
+            beat = t + sum(map(ord, str(c["id"]))) % 30 / 10  # characters do not move in unison
             base, joints = char_image(c.get("char", "kid"), pose, expr, phase, sc, tuple(sorted(hands.items())), view,
-                                      "body" if action in ("fly", "swim") else None)
+                                      "body" if action in ("fly", "swim") else None, idle and beat % 3 < .17)
             joints = dict(joints)
             im = base.copy()
             if item:
@@ -348,6 +350,10 @@ def simulate(s, draw=True):
                     im = im.transpose(Image.FLIP_LEFT_RIGHT)
                     joints = {k: (im.width - v[0], v[1]) for k, v in joints.items()}
                 left, top = x - 300 * sc, y - 975 * sc
+            if idle:  # breathing: stretch a little, feet stay on the ground
+                k = 1 + .015 * math.sin(beat * math.tau / 2.4)
+                im = im.resize((im.width, round(im.height * k)), Image.Resampling.BICUBIC)
+                top += 975 * sc * (1 - k)
             layer = paste(img, im, left, top)
             if action == "swim":  # translucent front wave band so swimmer looks submerged in water
                 wl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
